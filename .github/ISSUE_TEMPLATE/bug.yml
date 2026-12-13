@@ -1,0 +1,51 @@
+name: Bug Report
+description: 발견한 버그를 기록하기 위한 템플릿입니다.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: bug_summary
+    attributes:
+      label: 버그 요약
+      description: 어떤 문제가 생겼는지 한 줄로 적어주세요.
+      placeholder: 예) 데스가 0인 경기의 KDA 가 Perfect 대신 0.00 으로 나옴
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 방법
+      description: 버그가 생기기까지의 순서를 적어주세요.
+      placeholder: |
+        1. GET /api/v1/analysis?gameName=홍길동&tagLine=KR1 요청
+        2. 응답의 matches 에서 7/0/9 경기 확인
+        3. kda.display 가 0.00 으로 나옴
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대 결과 / 실제 결과
+      placeholder: |
+        - 기대: kda.display 가 Perfect, sortValue 가 16
+        - 실제: kda.display 가 0.00
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 에러 로그 · 스크린샷
+      description: 에러 메시지, 응답 코드, 화면 캡처를 붙여주세요.
+    validations:
+      required: false
+
+  - type: input
+    id: environment
+    attributes:
+      label: 환경
+      placeholder: 예) 로컬 / develop 브랜치 / Riot fixture 사용 / analysisVersion v1
+    validations:
+      required: false
