@@ -1,0 +1,30 @@
+name: Feature Request
+description: 새로운 기능을 제안하고 기록하기 위한 템플릿입니다.
+title: "[Feature] "
+labels: ["feature"]
+body:
+  - type: input
+    id: feature_name
+    attributes:
+      label: 기능명
+      description: 추가하고자 하는 기능의 이름을 명확하게 적어주세요.
+      placeholder: 예) Riot 경기 목록 조회 구현
+    validations:
+      required: true
+
+  - type: textarea
+    id: feature_description
+    attributes:
+      label: 기능설명
+      description: 해당 기능이 왜 필요한지, 어떤 역할을 하는지 상세히 적어주세요.
+      placeholder: PUUID 로 KR 솔로 랭크(queue 420) 최근 경기 ID 를 최대 20개 조회하는 기능입니다.
+    validations:
+      required: true
+
+  - type: textarea
+    id: note
+    attributes:
+      label: 비고
+      description: 기타 참고할 사항이나 관련 이슈가 있다면 적어주세요.
+    validations:
+      required: false
