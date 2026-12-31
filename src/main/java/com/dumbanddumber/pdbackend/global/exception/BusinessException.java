@@ -16,6 +16,10 @@ public class BusinessException extends RuntimeException {
         if ((errorCode == ErrorCode.RIOT_RATE_LIMITED) != (retryAfterSec != null)) {
             throw new IllegalArgumentException("retryAfterSec 는 RIOT_RATE_LIMITED 에만 쓰고, 생략할 수 없다: " + errorCode);
         }
+        // Retry-After 헤더는 음수를 허용하지 않는다. 0 은 바로 재시도할 수 있다는 뜻이다.
+        if (retryAfterSec != null && retryAfterSec < 0) {
+            throw new IllegalArgumentException("retryAfterSec 는 0 이상이어야 한다: " + retryAfterSec);
+        }
         this.errorCode = errorCode;
         this.retryAfterSec = retryAfterSec;
         this.details = details;
@@ -35,7 +39,11 @@ public class BusinessException extends RuntimeException {
         return new BusinessException(errorCode, null, details, null);
     }
 
-    /** Riot 호출 제한. */
+    /**
+     * Riot 호출 제한.
+     *
+     * @param retryAfterSec 대기 시간(초). 0 이상
+     */
     public static BusinessException rateLimited(int retryAfterSec) {
         return new BusinessException(ErrorCode.RIOT_RATE_LIMITED, retryAfterSec, null, null);
     }

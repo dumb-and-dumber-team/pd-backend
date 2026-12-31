@@ -31,4 +31,10 @@ class ErrorCodeTest {
         assertThatThrownBy(() -> new BusinessException(ErrorCode.RIOT_RATE_LIMITED))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void 대기_시간은_음수일_수_없다() {
+        assertThatThrownBy(() -> BusinessException.rateLimited(-1))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }

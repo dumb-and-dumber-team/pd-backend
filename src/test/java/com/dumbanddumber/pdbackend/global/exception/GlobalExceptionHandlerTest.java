@@ -11,12 +11,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.converter.HttpMessageNotWritableException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
 @WebMvcTest(GlobalExceptionHandlerTest.FailingController.class)
@@ -33,8 +36,8 @@ class GlobalExceptionHandlerTest {
                 .andExpect(jsonPath("$.code").value("PLAYER_NOT_FOUND"))
                 .andExpect(jsonPath("$.message").isNotEmpty())
                 .andExpect(jsonPath("$.retryable").value(false))
-                .andExpect(jsonPath("$.retryAfterSec").doesNotExist())
-                .andExpect(jsonPath("$.details").doesNotExist());
+                .andExpect(jsonPath("$.retryAfterSec").doesNotHaveJsonPath())
+                .andExpect(jsonPath("$.details").doesNotHaveJsonPath());
     }
 
     @Test
@@ -45,12 +48,13 @@ class GlobalExceptionHandlerTest {
                 .andExpect(jsonPath("$.details.reason").value("REQUIRED"));
     }
 
-    @Test
-    void 호출_제한이면_헤더와_본문에_같은_대기_시간을_담는다() throws Exception {
-        mockMvc.perform(get("/test/rate-limited"))
+    @ParameterizedTest
+    @ValueSource(ints = {0, 1, 37})
+    void 호출_제한이면_헤더와_본문에_같은_대기_시간을_담는다(int seconds) throws Exception {
+        mockMvc.perform(get("/test/rate-limited/" + seconds))
                 .andExpect(status().isTooManyRequests())
-                .andExpect(header().string("Retry-After", "37"))
-                .andExpect(jsonPath("$.retryAfterSec").value(37));
+                .andExpect(header().string("Retry-After", String.valueOf(seconds)))
+                .andExpect(jsonPath("$.retryAfterSec").value(seconds));
     }
 
     @Test
@@ -89,9 +93,9 @@ class GlobalExceptionHandlerTest {
                     ErrorCode.INVALID_RIOT_ID, Map.of("field", "tagLine", "reason", "REQUIRED"));
         }
 
-        @GetMapping("/test/rate-limited")
-        void rateLimited() {
-            throw BusinessException.rateLimited(37);
+        @GetMapping("/test/rate-limited/{seconds}")
+        void rateLimited(@PathVariable int seconds) {
+            throw BusinessException.rateLimited(seconds);
         }
 
         @GetMapping("/test/unexpected")
